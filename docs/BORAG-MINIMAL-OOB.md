@@ -98,7 +98,7 @@ d3e3a499c18f9126ae2a2e36a7bcb367d8be23d6fb417975a41abcd7be0cfd26  vbmeta_a.img
 3dffd61df4cde58204f0c619c0ff4b2099fa679de7480222c170162ff92789a9  vbmeta_system_a.img
 ```
 
-### On-Device Validation (`<DEVICE_SERIAL>`, `v1.1`, clean wipe)
+### On-Device Validation (`<REDACTED_PSN>`, `v1.1`, clean wipe)
 - `ro.boot.veritymode` = `enforcing`, `ro.boot.verifiedbootstate` = `orange`, `getenforce` = `Enforcing`
 - `bluetooth_on` = `0`, `screen_brightness_mode` = `0`, `cmd uimode night` = `Night mode: yes`
 - `/debug_ramdisk/su -v` = `31.1:MAGISKSU`
