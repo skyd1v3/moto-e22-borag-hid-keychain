@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
 
     private SharedPreferences mPrefs;
     private int mLayout = HidKeyboard.LAYOUT_LATAM;
+    private int mUnicodeMode = HidKeyboard.UNICODE_LINUX;
     private int mDelayMs = 18;
     private boolean mAutoSend = true;
     private boolean mAppendEnter = false;
@@ -85,6 +86,9 @@ public class MainActivity extends Activity {
     private Button mLatamBtn;
     private Button mEsBtn;
     private Button mUsBtn;
+    private Button mUniLinuxBtn;
+    private Button mUniWinBtn;
+    private Button mUniOffBtn;
     private TextView mDelayLabel;
     private TextView mHidStatusLine;
     private TextView mConsoleText;
@@ -110,6 +114,7 @@ public class MainActivity extends Activity {
 
         mPrefs = getSharedPreferences("borag_keychain", MODE_PRIVATE);
         mLayout = mPrefs.getInt("layout", HidKeyboard.LAYOUT_LATAM);
+        mUnicodeMode = mPrefs.getInt("unicode_mode", HidKeyboard.UNICODE_LINUX);
         mDelayMs = mPrefs.getInt("delay_ms", 18);
         mAutoSend = mPrefs.getBoolean("auto_send", true);
         mAppendEnter = mPrefs.getBoolean("append_enter", false);
@@ -448,6 +453,41 @@ public class MainActivity extends Activity {
         cfgCard.addView(lRow, lrLp);
         refreshLayoutButtons();
 
+        TextView uniLbl = makeSectionLabel(getString(R.string.section_unicode));
+        LinearLayout.LayoutParams ulLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ulLp.topMargin = dp(14);
+        cfgCard.addView(uniLbl, ulLp);
+
+        LinearLayout uRow = new LinearLayout(this);
+        uRow.setOrientation(LinearLayout.HORIZONTAL);
+        uRow.setBaselineAligned(false);
+        LinearLayout.LayoutParams urLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        urLp.topMargin = dp(8);
+
+        mUniLinuxBtn = makePillButton(getString(R.string.unicode_linux), cSurfaceHigh, cOnSurface, 12f, 20);
+        mUniWinBtn   = makePillButton(getString(R.string.unicode_windows), cSurfaceHigh, cOnSurface, 12f, 20);
+        mUniOffBtn   = makePillButton(getString(R.string.unicode_off), cSurfaceHigh, cOnSurface, 12f, 20);
+        mUniLinuxBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { setUnicodeMode(HidKeyboard.UNICODE_LINUX); }
+        });
+        mUniWinBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { setUnicodeMode(HidKeyboard.UNICODE_WINDOWS); }
+        });
+        mUniOffBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { setUnicodeMode(HidKeyboard.UNICODE_OFF); }
+        });
+        LinearLayout.LayoutParams ulp1 = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        ulp1.rightMargin = dp(6);
+        uRow.addView(mUniLinuxBtn, ulp1);
+        LinearLayout.LayoutParams ulp2 = new LinearLayout.LayoutParams(0, dp(38), 1f);
+        ulp2.rightMargin = dp(6);
+        uRow.addView(mUniWinBtn, ulp2);
+        uRow.addView(mUniOffBtn, new LinearLayout.LayoutParams(0, dp(38), 1f));
+        cfgCard.addView(uRow, urLp);
+        refreshUnicodeButtons();
+
         mDelayLabel = new TextView(this);
         mDelayLabel.setText(getString(R.string.delay_label, mDelayMs));
         mDelayLabel.setTextColor(cOnSurfaceVariant);
@@ -634,19 +674,29 @@ public class MainActivity extends Activity {
 
         mSending = true;
         final int layout = mLayout;
+        final int unicodeMode = mUnicodeMode;
         final int delay = mDelayMs;
         final boolean enter = mAppendEnter;
+        mHidStatusLine.setTextColor(cOnSurfaceVariant);
         mHidStatusLine.setText(getString(R.string.status_sending, len));
 
         mExec.execute(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final int sent = HidKeyboard.typeCharsAndWipe(chars, layout, delay, enter);
+                    final HidKeyboard.TypeResult res = HidKeyboard.typeCharsAndWipe(chars, layout, unicodeMode, delay, enter);
                     mMain.post(new Runnable() {
                         @Override public void run() {
                             mSending = false;
-                            mHidStatusLine.setText(getString(R.string.status_sent_wiped, sent));
+                            if (res.skipped > 0) {
+                                String warn = getString(R.string.status_sent_partial, res.typed, res.skipped);
+                                mHidStatusLine.setTextColor(cOnErrorContainer);
+                                mHidStatusLine.setText(warn);
+                                Toast.makeText(MainActivity.this, warn, Toast.LENGTH_LONG).show();
+                            } else {
+                                mHidStatusLine.setTextColor(cOnSurfaceVariant);
+                                mHidStatusLine.setText(getString(R.string.status_sent_wiped, res.typed));
+                            }
                             refreshHidBadge();
                         }
                     });
@@ -710,6 +760,18 @@ public class MainActivity extends Activity {
         styleTonalToggle(mLatamBtn, mLayout == HidKeyboard.LAYOUT_LATAM, 20);
         styleTonalToggle(mEsBtn, mLayout == HidKeyboard.LAYOUT_ES, 20);
         styleTonalToggle(mUsBtn, mLayout == HidKeyboard.LAYOUT_US, 20);
+    }
+
+    private void setUnicodeMode(int mode) {
+        mUnicodeMode = mode;
+        mPrefs.edit().putInt("unicode_mode", mode).apply();
+        refreshUnicodeButtons();
+    }
+
+    private void refreshUnicodeButtons() {
+        styleTonalToggle(mUniLinuxBtn, mUnicodeMode == HidKeyboard.UNICODE_LINUX, 20);
+        styleTonalToggle(mUniWinBtn, mUnicodeMode == HidKeyboard.UNICODE_WINDOWS, 20);
+        styleTonalToggle(mUniOffBtn, mUnicodeMode == HidKeyboard.UNICODE_OFF, 20);
     }
 
     private void refreshToggles() {

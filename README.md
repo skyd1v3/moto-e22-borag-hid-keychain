@@ -27,8 +27,8 @@ All core architectural goals — including the **source-built Air-Gap kernel** a
 ### 2. Three Native Zero-`INTERNET` Material You Apps
 All custom apps follow Android 12 **Material You Dynamic Color** (`@android:color/system_*`, Day/Night), include full-bleed `<adaptive-icon>` vectors, support **English & Spanish** following system locale, declare **zero `INTERNET` permission** (asserted at build time via `aapt2`), and compile cleanly with JDK 17 + Android SDK 32 + Build-Tools 34:
 
-- **`BoragKeychain` v2.3.1** ([`keychain-app/`](keychain-app/), ~70 KB, `FLAG_SECURE`):
-  - **Tab 1 — HID Keyboard:** protected input field for **KeePassDX Magikeyboard** (`InputConnection`, zero clipboard) and **Binary Eye** (`ACTION_SEND`), **Auto-send** with immediate RAM wipe, **`+ Enter`**, quick keys (`Tab`, `Enter`, `Esc`, `⌫`, `Clear`), **ES-LATAM / ES-ES / US** scan-code tables (including Spanish accented vowels `áéíóúÁÉÍÓÚüÜ` & `ñÑ`), and `5–120 ms` delay slider.
+- **`BoragKeychain` v2.4.0** ([`keychain-app/`](keychain-app/), ~74 KB, `FLAG_SECURE`):
+  - **Tab 1 — HID Keyboard:** protected input field for **KeePassDX Magikeyboard** (`InputConnection`, zero clipboard) and **Binary Eye** (`ACTION_SEND`), **Auto-send** with immediate RAM wipe, **`+ Enter`**, quick keys (`Tab`, `Enter`, `Esc`, `⌫`, `Clear`), **ES-LATAM / ES-ES / US** scan-code tables with full dead-key compositions (acute, diaeresis, circumflex, grave), selectable **Extended Unicode / High-ANSI fallback** (**Linux** ISO 14755 `Ctrl+Shift+U`, **Windows** `Alt+Numpad 0xxx` Win-1252, **Off (BIOS)**) with skipped-character warning, and `5–120 ms` delay slider.
   - **Tab 2 — USB & Firewall:** 1-tap control for `/product/bin/borag-hid` (`HID Only`, `ADB + HID`, `Normal USB`, `USB-C UFP`, race-proof ConfigFS `ln -sn`) and `/product/bin/borag-firewall` (`Block All`, `Audit Apps`), with 8 s shell timeouts and anti-queue tap guards.
 - **`BoragBattery` v1.0** ([`battery-app/`](battery-app/), 52 KB):
   - Native Material You controller for `/sys/devices/platform/charger/borag_charge_ctl` via [`borag-charge`](device-scripts/borag-charge).

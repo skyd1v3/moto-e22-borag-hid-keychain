@@ -23,6 +23,7 @@
     <string name="status_nothing_to_send">Nothing to send</string>
     <string name="status_sending">Sending %1$d characters via USB HID…</string>
     <string name="status_sent_wiped">Done: %1$d characters typed &amp; wiped from memory.</string>
+    <string name="status_sent_partial">Warning: %1$d typed, %2$d skipped (unsupported in current Unicode mode).</string>
     <string name="status_cleared">Input buffer wiped from memory.</string>
     <string name="status_key_sent">Key sent: %1$s</string>
     <string name="status_error">HID error: %1$s</string>
@@ -37,6 +38,10 @@
     <string name="key_clear">Wipe</string>
 
     <string name="section_layout">HOST KEYBOARD LAYOUT</string>
+    <string name="section_unicode">EXTENDED UNICODE FALLBACK</string>
+    <string name="unicode_linux">Linux</string>
+    <string name="unicode_windows">Windows</string>
+    <string name="unicode_off">Off (BIOS)</string>
     <string name="delay_label">Typing delay: %1$d ms / key</string>
 
     <string name="section_usb_gadget">USB HID GADGET</string>
